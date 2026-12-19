@@ -20,11 +20,12 @@ No accounts: pick a nickname and connect. The server relays encrypted packets an
 
 ### [⬇️ Download the latest version](https://github.com/jmsuos/SecureSpeak/releases/latest)
 
-[Quick start](#-quick-start) ·
+[Download](#-download) ·
+[Getting started](#-getting-started) ·
 [Features](#-features) ·
-[Security design](#-security-design) ·
 [What's new](#-whats-new) ·
-[Building](#%EF%B8%8F-building-from-source)
+[Building](#-building-from-source) ·
+[🇳🇱 Nederlands](#-nederlands)
 
 </div>
 
@@ -75,7 +76,7 @@ Checks GitHub for new releases and installs them only with a valid Ed25519 signa
 </tr>
 </table>
 
-## 📦 Downloads
+## 📦 Download
 
 | Component | Platform | File |
 |---|---|---|
@@ -86,7 +87,7 @@ Checks GitHub for new releases and installs them only with a valid Ed25519 signa
 
 All files are on the [Releases](https://github.com/jmsuos/SecureSpeak/releases) page, together with a signed `SHA256SUMS` (see [Release signing](#-release-signing)).
 
-## 🚀 Quick start
+## 🚀 Getting started
 
 ### 🗄️ Server (Linux)
 
@@ -176,7 +177,7 @@ The window uses Chrome, Chromium, Edge or Brave when one is installed. Snap vers
 - **Ubuntu on Wayland:** Wayland doesn't let apps read keys globally. Run `sudo usermod -aG input $USER` and log out and in, after which SecureSpeak reads key state directly from the input devices. This lets programs running as your user see keyboard input, so only do it on a machine you trust.
 - **Without either:** use the push-to-talk button in the window, or voice activation.
 
-## 🎛️ Features
+## 🧭 Features
 
 <table>
 <tr>
@@ -246,30 +247,6 @@ The server enforces these rules:
 - The **owner** has every permission and can't be moderated by anyone.
 
 Bans block both the IP address and the identity key. **Identity** is shown with fingerprints, "verified" marks, and a warning when a known nickname shows up with a different key.
-
-## 🔐 Security design
-
-| What | How |
-|---|---|
-| Identity | Ed25519 key per installation. On Windows it is DPAPI-encrypted; on Linux and macOS it is a 0600 file. |
-| Session | A fresh X25519 key per connection, signed by the identity key |
-| Login / roles | Each connection proves possession of the identity key by signing TLS exported keying material, which is unique to that connection. Copying someone's public key or replaying their login gets you nothing. Roles are stored per identity key on the server. Privilege keys are 160-bit random, stored only as SHA-256 hashes, and work once. |
-| Pairwise keys | X25519 → HKDF-SHA256 → AES-256-GCM |
-| Voice | Opus frames are encrypted with **AES-256-GCM** using a random per-speaker key. That key goes only to channel members and is **rotated when anyone leaves**. Whisper uses a separate key sent only to the whisper targets, and a new one whenever the target set changes. |
-| Voice authenticity | Every packet is **Ed25519-signed** over the sender id and ciphertext, and checked before decryption. The whisper flag is inside the encrypted part, so the server can't flip it. |
-| Text, pokes, avatars | Each message gets its own random AES-256 key, wrapped per recipient and bound to the ciphertext, sender and recipient |
-| Screen share | Video frames are encrypted with the speaker's AES-256-GCM channel key and **Ed25519-signed**, so only channel members can decrypt them and nobody can inject frames. They are relayed only to subscribed viewers in the same channel. |
-| Previews | Served locally only if the content sniffs as PNG, JPEG, GIF, WebP, BMP, MP4 or WebM, with a sandboxing Content-Security-Policy. HTML and SVG never render. |
-| Files | A random AES-256-GCM key per transfer *and* recipient, with chunk nonces bound to the transfer id. Flow control keeps at most 1.5 MB in flight. A SHA-256 check runs at the end. Names are sanitized, so paths and reserved names are stripped. |
-| Transport | TLS 1.3 with the certificate pinned on first use. UDP datagrams carry a second AES-256-GCM layer with replay protection. |
-| Local UI | The UI listens only on 127.0.0.1 with a random token, a strict Content-Security-Policy, Host and Origin checks, and no remote content |
-
-> [!IMPORTANT]
-> **What the server can see:** IP addresses, nicknames, public keys, channel membership, who talks or whispers to whom and when, who shares and watches a screen, and file and frame sizes. It can't see any voice, text, picture or file content.
->
-> **Verify fingerprints once** with the people you talk to, in person or by phone. That rules out a server swapping in its own keys (a man-in-the-middle attack).
-
-Found a security problem? Please report it privately as described in [`SECURITY.md`](SECURITY.md).
 
 ## 🆕 What's new
 
@@ -350,13 +327,51 @@ Opus voice, WebRTC noise suppression, whisper, E2E file transfer, avatars, signe
 
 </details>
 
-## 🧩 How the client is built
+## 🔐 Security and privacy
 
-The Go core does networking, all cryptography, whisper and file logic, and global hotkeys. The interface and audio run in an app window. Audio capture, WebRTC processing, Opus encoding/decoding (WebCodecs) and playback (AudioWorklet) happen there, and only encoded frames pass to the core over a local WebSocket. This gives real Opus and high-quality noise suppression with no C libraries, and the same audio code on every platform.
+| What | How |
+|---|---|
+| Identity | Ed25519 key per installation. On Windows it is DPAPI-encrypted; on Linux and macOS it is a 0600 file. |
+| Session | A fresh X25519 key per connection, signed by the identity key |
+| Login / roles | Each connection proves possession of the identity key by signing TLS exported keying material, which is unique to that connection. Copying someone's public key or replaying their login gets you nothing. Roles are stored per identity key on the server. Privilege keys are 160-bit random, stored only as SHA-256 hashes, and work once. |
+| Pairwise keys | X25519 → HKDF-SHA256 → AES-256-GCM |
+| Voice | Opus frames are encrypted with **AES-256-GCM** using a random per-speaker key. That key goes only to channel members and is **rotated when anyone leaves**. Whisper uses a separate key sent only to the whisper targets, and a new one whenever the target set changes. |
+| Voice authenticity | Every packet is **Ed25519-signed** over the sender id and ciphertext, and checked before decryption. The whisper flag is inside the encrypted part, so the server can't flip it. |
+| Text, pokes, avatars | Each message gets its own random AES-256 key, wrapped per recipient and bound to the ciphertext, sender and recipient |
+| Screen share | Video frames are encrypted with the speaker's AES-256-GCM channel key and **Ed25519-signed**, so only channel members can decrypt them and nobody can inject frames. They are relayed only to subscribed viewers in the same channel. |
+| Previews | Served locally only if the content sniffs as PNG, JPEG, GIF, WebP, BMP, MP4 or WebM, with a sandboxing Content-Security-Policy. HTML and SVG never render. |
+| Files | A random AES-256-GCM key per transfer *and* recipient, with chunk nonces bound to the transfer id. Flow control keeps at most 1.5 MB in flight. A SHA-256 check runs at the end. Names are sanitized, so paths and reserved names are stripped. |
+| Transport | TLS 1.3 with the certificate pinned on first use. UDP datagrams carry a second AES-256-GCM layer with replay protection. |
+| Local UI | The UI listens only on 127.0.0.1 with a random token, a strict Content-Security-Policy, Host and Origin checks, and no remote content |
 
-If a browser lacks the WebCodecs Opus encoder, which is only the case for very old versions, the client falls back to 24 kHz ADPCM automatically.
+> [!IMPORTANT]
+> **What the server can see:** IP addresses, nicknames, public keys, channel membership, who talks or whispers to whom and when, who shares and watches a screen, and file and frame sizes. It can't see any voice, text, picture or file content.
+>
+> **Verify fingerprints once** with the people you talk to, in person or by phone. That rules out a server swapping in its own keys (a man-in-the-middle attack).
 
-## 🛠️ Building from source
+Found a security problem? Please report it privately as described in [`SECURITY.md`](SECURITY.md).
+
+### 🔏 Release signing
+
+Updates are only installed when `SHA256SUMS` carries a valid signature by a key listed in [`internal/update/signing-keys.pem`](internal/update/signing-keys.pem). The release workflow signs it with the `UPDATE_SIGNING_KEY` Actions secret and then checks the signature with the app's own code. Publishing a release fails if the key is missing or doesn't match.
+
+To check a download yourself (OpenSSL 3):
+
+```sh
+grep -v '^#' signing-keys.pem > key.pub     # the public key from the repository
+base64 -d SHA256SUMS.sig > sig.bin
+openssl pkeyutl -verify -pubin -inkey key.pub -rawin -in SHA256SUMS -sigfile sig.bin
+sha256sum -c --ignore-missing SHA256SUMS
+```
+
+## 🚧 Known limitations
+
+- The Windows client has not yet been run on real Windows hardware by the developer. The audio path is shared with the tested Linux and Chrome build, but please report problems.
+- File transfers go through the server live (nothing is stored), so the sender must stay online until recipients finish downloading.
+- Releases aren't code-signed for Windows or notarized for macOS yet (see the notes above).
+- Not built yet: a server-side channel file browser, recording and a tray icon.
+
+## 🔨 Building from source
 
 Go 1.24+ only. No cgo and no third-party modules.
 
@@ -385,7 +400,13 @@ installer/               Windows installer (Inno Setup) and macOS app bundle
 deploy/                  server install, systemd unit, updater, AWS template
 ```
 
-## ☁️ Automatic server updates from GitHub
+### 🧩 How the client is built
+
+The Go core does networking, all cryptography, whisper and file logic, and global hotkeys. The interface and audio run in an app window. Audio capture, WebRTC processing, Opus encoding/decoding (WebCodecs) and playback (AudioWorklet) happen there, and only encoded frames pass to the core over a local WebSocket. This gives real Opus and high-quality noise suppression with no C libraries, and the same audio code on every platform.
+
+If a browser lacks the WebCodecs Opus encoder, which is only the case for very old versions, the client falls back to 24 kHz ADPCM automatically.
+
+### ☁️ Automatic server updates from GitHub
 
 When a release is published, the build can update your server through **AWS Systems Manager**, without SSH, open ports or stored AWS keys.
 - **Signing in:** GitHub signs in to AWS with OIDC, and only for release tags of this repository.
@@ -413,31 +434,35 @@ From then on, every published release ends with a **deploy** job that updates th
 
 </details>
 
-## ✍️ Release signing
-
-Updates are only installed when `SHA256SUMS` carries a valid signature by a key listed in [`internal/update/signing-keys.pem`](internal/update/signing-keys.pem). The release workflow signs it with the `UPDATE_SIGNING_KEY` Actions secret and then checks the signature with the app's own code. Publishing a release fails if the key is missing or doesn't match.
-
-To check a download yourself (OpenSSL 3):
-
-```sh
-grep -v '^#' signing-keys.pem > key.pub     # the public key from the repository
-base64 -d SHA256SUMS.sig > sig.bin
-openssl pkeyutl -verify -pubin -inkey key.pub -rawin -in SHA256SUMS -sigfile sig.bin
-sha256sum -c --ignore-missing SHA256SUMS
-```
-
-## ⚠️ Known limitations
-
-- The Windows client has not yet been run on real Windows hardware by the developer. The audio path is shared with the tested Linux and Chrome build, but please report problems.
-- File transfers go through the server live (nothing is stored), so the sender must stay online until recipients finish downloading.
-- Releases aren't code-signed for Windows or notarized for macOS yet (see the notes above).
-- Not built yet: a server-side channel file browser, recording and a tray icon.
-
 ## 📜 License
 
 SecureSpeak is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License, version 3** as published by the Free Software Foundation. See [`LICENSE`](LICENSE) for the full text.
 
 In short: you may use, study, share and change it. If you distribute it, or a modified version, you must provide the source code under the same license.
+
+---
+
+## 🇳🇱 Nederlands
+
+**SecureSpeak** is spraak- en tekstchat zoals TeamSpeak, end-to-end versleuteld. Geen accounts: kies een bijnaam en maak verbinding. De server stuurt alleen versleutelde pakketten door en kan niets horen, lezen of vervalsen. Met Opus-spraak en ruisonderdrukking, fluisteren, scherm delen tot 4K/60 fps, samen YouTube kijken, bestanden delen en rollen en rechten zoals in TeamSpeak.
+
+### 📦 Downloaden
+Alles staat bij [Releases](https://github.com/jmsuos/SecureSpeak/releases/latest), met een ondertekende `SHA256SUMS`:
+- **Windows 10/11:** `SecureSpeak-Setup-<versie>.exe` (installeert in je gebruikersprofiel, zonder beheerdersrechten) of `SecureSpeak-<versie>-portable.exe`. Zie je *"Windows heeft uw pc beschermd"*? Kies *Meer informatie → Toch uitvoeren*.
+- **macOS 11+:** `SecureSpeak-<versie>-macos.dmg`, en sleep SecureSpeak naar *Apps*. De eerste keer: *Systeeminstellingen → Privacy en beveiliging → Open toch*.
+- **Ubuntu / Mint / Debian:** `sudo apt install ./securespeak_<versie>_amd64.deb`.
+- **Server (Linux):** `securespeak-server` met `install-server.sh`.
+
+### 🚀 Aan de slag
+1. **Server:** draai `sudo ./install-server.sh`. Bij de eerste start toont de server een **eenmalige eigenaarssleutel** (`SS-ABCD-EFGH-…`). Zet **TCP en UDP 9987** open.
+2. **Client:** start SecureSpeak, kies een bijnaam en maak verbinding met je server.
+3. **Eigenaar worden:** klik in de werkbalk op **Privilege key** en plak de eigenaarssleutel.
+4. **Vingerafdrukken controleren:** vergelijk ze één keer met de mensen met wie je praat, persoonlijk of telefonisch. Zo kan de server geen eigen sleutels tussenvoegen.
+
+SecureSpeak werkt zichzelf bij en installeert alleen updates met een geldige Ed25519-handtekening. De interface is in het Engels.
+
+### 📜 Licentie
+[GPL-3.0](LICENSE). Je mag SecureSpeak gebruiken, bestuderen, delen en aanpassen. Verspreid je het (of een aangepaste versie), dan moet de broncode onder dezelfde licentie beschikbaar zijn.
 
 <div align="center">
 
@@ -445,6 +470,6 @@ In short: you may use, study, share and change it. If you distribute it, or a mo
 
 <img src="assets/securespeak-icon.png" alt="" width="64">
 
-Copyright © 2026 jmsuos and SecureSpeak contributors
+<sub>Copyright © 2026 J.M. Suos and SecureSpeak contributors · [GPL-3.0 license](LICENSE)</sub>
 
 </div>
