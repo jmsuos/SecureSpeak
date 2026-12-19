@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/securespeak-logo.png" alt="SecureSpeak" width="320">
+<img src="docs/readme/logo.png" alt="SecureSpeak" width="200">
 
 # SecureSpeak
 
@@ -75,6 +75,10 @@ Checks GitHub for new releases and installs them only with a valid Ed25519 signa
 </td>
 </tr>
 </table>
+
+<p align="center">
+  <img src="docs/readme/screenshot.png" alt="SecureSpeak: a channel with chat, end-to-end encrypted" width="100%">
+</p>
 
 ## 📦 Download
 
@@ -178,6 +182,10 @@ The window uses Chrome, Chromium, Edge or Brave when one is installed. Snap vers
 - **Without either:** use the push-to-talk button in the window, or voice activation.
 
 ## 🧭 Features
+
+<p align="center">
+  <img src="docs/readme/banner-wide.jpg" alt="" width="100%">
+</p>
 
 <table>
 <tr>
@@ -444,6 +452,10 @@ In short: you may use, study, share and change it. If you distribute it, or a mo
 
 ## 🇳🇱 Nederlands
 
+<p align="center">
+  <img src="docs/readme/banner.jpg" alt="" width="100%">
+</p>
+
 **SecureSpeak** is spraak- en tekstchat zoals TeamSpeak, end-to-end versleuteld. Geen accounts: kies een bijnaam en maak verbinding. De server stuurt alleen versleutelde pakketten door en kan niets horen, lezen of vervalsen. Met Opus-spraak en ruisonderdrukking, fluisteren, scherm delen tot 4K/60 fps, samen YouTube kijken, bestanden delen en rollen en rechten zoals in TeamSpeak.
 
 ### 📦 Downloaden
@@ -468,7 +480,7 @@ SecureSpeak werkt zichzelf bij en installeert alleen updates met een geldige Ed2
 
 <br>
 
-<img src="assets/securespeak-icon.png" alt="" width="64">
+<img src="docs/readme/logo.png" alt="" width="64">
 
 <sub>Copyright © 2026 J.M. Suos and SecureSpeak contributors · [GPL-3.0 license](LICENSE)</sub>
 
